@@ -181,6 +181,9 @@ type CriterioOrden =
                             {{ pagandoId() === orden.id ? 'Redirigiendo...' : 'Pagar' }}
                           </button>
                         }
+                        @if (orden.estado === 'BLOQUEADA') {
+                          <span class="orden-nota-bloqueada">Bloqueada: no se puede pagar</span>
+                        }
                       </div>
                     </td>
 
@@ -403,6 +406,18 @@ type CriterioOrden =
       background: #fee2e2;
       color: #b91c1c;
     }
+    
+    .estado-bloqueada {
+      background: #b91c1c;
+      color: #ffffff;
+    }
+
+    .orden-nota-bloqueada {
+      color: #b91c1c;
+      font-size: 0.8rem;
+      font-weight: 600;
+      align-self: center;
+    }
 
     .orden-acciones {
       display: flex;
@@ -624,6 +639,7 @@ export class Ordenes implements OnInit {
       case 'PENDIENTE_PAGO': return 'Pendiente de pago';
       case 'PAGO_RECHAZADO': return 'Pago rechazado';
       case 'CREADA': return 'Completada';   // ordenes antiguas (antes de Webpay)
+      case 'BLOQUEADA': return 'Bloqueada por seguridad';
       default: return estado;
     }
   }
@@ -637,6 +653,8 @@ export class Ordenes implements OnInit {
         return 'estado-pendiente';
       case 'PAGO_RECHAZADO':
         return 'estado-rechazada';
+      case 'BLOQUEADA':
+        return 'estado-bloqueada';
       default:
         return '';
     }
@@ -665,8 +683,8 @@ export class Ordenes implements OnInit {
         this.pagandoId.set(null);
 
         if (err?.status === 403 && err?.error?.estado === 'BLOQUEADO_FRAUDE') {
-          this.mensajePago.set('Por seguridad bloqueamos este intento: hubo demasiados intentos de pago '
-            + 'en poco tiempo. Espera unos segundos y vuelve a intentarlo.');
+          this.mensajePago.set('Por seguridad esta orden fue bloqueada: hubo demasiados intentos de pago '
+            + 'en muy poco tiempo. Ya no se puede pagar.');
         } else {
           this.mensajePago.set(err?.error?.message ?? 'No se pudo iniciar el pago. Inténtalo nuevamente.');
         }
