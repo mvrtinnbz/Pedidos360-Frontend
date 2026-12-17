@@ -49,10 +49,10 @@ export class AnalyticsService {
     return !!(instancia.getActiveAccount() ?? instancia.getAllAccounts()[0]);
   }
 
-  // Con sesion recomienda segun el usuario; sin sesion, los mas populares
-  getRecomendaciones() {
+  getRecomendaciones(productoId?: number) {
     const cliente = this.haySesion() ? this.http : this.httpPublico;
-    return cliente.get<Producto[]>(`${this.baseUrl}/recomendaciones`);
+    const query = productoId != null ? `?productoId=${productoId}` : '';
+    return cliente.get<Producto[]>(`${this.baseUrl}/recomendaciones${query}`);
   }
 
   // Carga inicial por HTTP (por si el WebSocket tarda en conectar)
