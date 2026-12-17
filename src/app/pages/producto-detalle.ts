@@ -205,7 +205,7 @@ export class ProductoDetalle implements OnInit {
       });
 
       // Recomendaciones (ms-analytics); si falla, el bloque simplemente no aparece
-      this.analyticsService.getRecomendaciones().subscribe({
+      this.analyticsService.getRecomendaciones(id).subscribe({
         next: (lista) => this.recomendados.set(lista.filter((p) => p.id !== id).slice(0, 4)),
         error: () => {}
       });
